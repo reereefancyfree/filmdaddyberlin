@@ -1,0 +1,34 @@
+name: Update Berlin Cinema Screenings
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run Berlin cinema scraper
+        run: python scrape_berlin_cinemas.py
+
+      - name: Commit updated berlin_screenings.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add berlin_screenings.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update Berlin screenings" && git push)
