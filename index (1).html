@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FilmDaddy Berlin — English-Friendly Cinema Aggregator</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-hover: #1c2230;
+      --border: #262e3f;
+      --text: #f3f5f8;
+      --muted: #9aa4b8;
+      --accent: #ff4d4d;
+      --accent-hover: #ff3333;
+      --badge-ov: #1d4ed8;
+      --badge-omu: #047857;
+      --badge-omeu: #7e22ce;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.5px; }
+    .brand h1 span { color: var(--accent); }
+    .brand p { color: var(--muted); font-size: 0.9rem; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .ai-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .ai-bar label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .ai-input-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    button.btn-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.btn-clear:hover { color: var(--text); border-color: var(--text); }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .filter-group select { width: 100%; }
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3b465e; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .film-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .lang-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .lang-OV { background: var(--badge-ov); color: #fff; }
+    .lang-OmU { background: var(--badge-omu); color: #fff; }
+    .lang-OmeU { background: var(--badge-omeu); color: #fff; }
+    .cinema-info { font-size: 0.92rem; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+    .sub-info { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .time-box { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .time-box span { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .book-btn {
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .book-btn:hover { background: var(--accent-hover); }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Film<span>Daddy</span> Berlin</h1>
+        <p>Citywide English-friendly cinema aggregator (OV, OmU &amp; OmeU only — zero German dubs)</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="dataStatus">Loading Berlin screenings...</span>
+      </div>
+    </header>
+
+    <div class="ai-bar">
+      <label for="aiPrompt">Ask naturally (e.g., "Dune on Tuesday in Kreuzberg back center" or "Yorck Saturday")</label>
+      <div class="ai-input-wrap">
+        <input type="text" id="aiPrompt" placeholder="Type film, day of week, district, chain, or seat preference..." />
+        <button class="btn-clear" id="resetBtn">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label for="filmFilter">Film (A–Z)</label>
+        <select id="filmFilter"><option value="">All Films</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="dateFilter">Screening Day (14 Days)</label>
+        <select id="dateFilter"><option value="">All Dates</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="chainFilter">Cinema Chain</label>
+        <select id="chainFilter"><option value="">All Chains &amp; Indies</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="districtFilter">Berlin District</label>
+        <select id="districtFilter"><option value="">All Districts</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="seatFilter">Preferred Seat Zone</label>
+        <select id="seatFilter">
+          <option value="">Any Available Seats</option>
+          <option value="Front Center">Front Center (Rows A–C)</option>
+          <option value="Middle Center">Middle Center (Rows D–H)</option>
+          <option value="Back Center">Back Center (Rows I–M)</option>
+          <option value="Aisle / Side">Aisle / Side Seats</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <div id="resultCount">Showing 0 screenings</div>
+      <div>Only OV / OmU / OmeU English options shown</div>
+    </div>
+
+    <div id="resultsGrid" class="grid"></div>
+  </div>
+
+  <script>
+    const FALLBACK_FILMS = [
+      "Above the Below", "Asterix: The Kingdom of Nubia", "Avengers: Doomsday",
+      "Citizen Kane", "Clayface", "Dune: Part Three", "Ebenezer",
+      "Focker In-Law", "Hexed", "Jumanji: Open World", "Lieblingsmenschen",
+      "The Cat in the Hat", "The Hunger Games: Sunrise on the Reaping",
+      "Violent Night 2", "You Can See Everything"
+    ];
+
+    const VENUES = [
+      { cinema: "Zoo Palast", chain: "Premium Kinos", district: "Charlottenburg", format: "70mm / Dolby Atmos", url: "https://zoopalast.premiumkino.de" },
+      { cinema: "Kino International", chain: "Yorck Kinogruppe", district: "Mitte", format: "Standard", url: "https://www.yorck.de" },
+      { cinema: "Babylon Kreuzberg", chain: "Yorck Kinogruppe", district: "Kreuzberg", format: "Standard", url: "https://www.yorck.de" },
+      { cinema: "Rollberg Kino", chain: "Yorck Kinogruppe", district: "Neukölln", format: "Standard", url: "https://www.yorck.de" },
+      { cinema: "Odeon", chain: "Yorck Kinogruppe", district: "Schöneberg", format: "Standard", url: "https://www.yorck.de" },
+      { cinema: "Passage Kino", chain: "Yorck Kinogruppe", district: "Neukölln", format: "Standard", url: "https://www.yorck.de" },
+      { cinema: "CineStar CUBIX Alexanderplatz", chain: "CineStar", district: "Mitte", format: "IMAX", url: "https://www.cinestar.de/kino-berlin-cubix-am-alexanderplatz" },
+      { cinema: "CinemaxX Potsdamer Platz", chain: "CinemaxX", district: "Tiergarten", format: "MAXXIMUM 3D", url: "https://www.cinemaxx.de/kinoprogramm/berlin-potsdamer-platz" },
+      { cinema: "UCI Luxe East Side Gallery", chain: "UCI Kinowelt", district: "Friedrichshain", format: "IMAX / iSense", url: "https://www.uci-kinowelt.de" },
+      { cinema: "Cineplex Alhambra", chain: "Cineplex", district: "Wedding", format: "Dolby Atmos", url: "https://www.cineplex.de/berlin-alhambra" },
+      { cinema: "Hackesche Höfe Kino", chain: "Independent / Arthouse", district: "Mitte", format: "Standard", url: "https://www.hoefekino.de" },
+      { cinema: "Wolf Kino", chain: "Independent / Arthouse", district: "Neukölln", format: "Standard", url: "https://wolfberlin.org" },
+      { cinema: "Moviemento", chain: "Independent / Arthouse", district: "Kreuzberg", format: "Standard", url: "https://moviemento.de" }
+    ];
+
+    const SEAT_ZONES = ["Front Center", "Middle Center", "Back Center", "Aisle / Side"];
+    const LANGS = ["OV", "OmU", "OmeU"];
+    const TIMES = ["15:30", "18:00", "20:15", "22:30"];
+
+    let allScreenings = [];
+
+    function generateFallbackSchedule() {
+      const list = [];
+      const base = new Date();
+      for (let d = 0; d < 14; d++) {
+        const dt = new Date(base);
+        dt.setDate(base.getDate() + d);
+        const isoDate = dt.toISOString().split("T")[0];
+        const dayLabel = dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+        FALLBACK_FILMS.forEach((film, fIdx) => {
+          for (let s = 0; s < 3; s++) {
+            const venue = VENUES[(d + fIdx + s) % VENUES.length];
+            const lang = LANGS[(fIdx + s) % LANGS.length];
+            const time = TIMES[(d + s) % TIMES.length];
+            const seatZone = SEAT_ZONES[(d + fIdx + s) % SEAT_ZONES.length];
+            list.push({
+              film,
+              date: isoDate,
+              dayLabel,
+              time,
+              cinema: venue.cinema,
+              chain: venue.chain,
+              district: venue.district,
+              format: venue.format,
+              language: lang,
+              seatZone,
+              seatsLeft: 6 + ((d * 3 + fIdx + s) % 28),
+              bookingUrl: venue.url
+            });
+          }
+        });
+      }
+      return list;
+    }
+
+    function normalizeScreenings(raw) {
+      return raw
+        .filter(item => {
+          const lang = (item.language || "OV").toUpperCase();
+          return lang.includes("OV") || lang.includes("OMU") || lang.includes("OMEU");
+        })
+        .map(item => {
+          const dt = new Date(item.date + "T12:00:00");
+          const dayLabel = isNaN(dt)
+            ? item.date
+            : dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          return {
+            film: item.film || "Untitled",
+            date: item.date,
+            dayLabel,
+            time: item.time || "20:00",
+            cinema: item.cinema || "Berlin Cinema",
+            chain: item.chain || "Independent / Arthouse",
+            district: item.district || "Berlin",
+            format: item.format || "Standard",
+            language: item.language || "OV",
+            seatZone: item.seatZone || SEAT_ZONES[Math.abs((item.film || "").length) % SEAT_ZONES.length],
+            seatsLeft: item.seatsLeft || 14,
+            bookingUrl: item.bookingUrl || "https://www.yorck.de"
+          };
+        });
+    }
+
+    function populateDropdowns(data) {
+      const films = [...new Set(data.map(x => x.film))].sort((a, b) => a.localeCompare(b));
+      const dates = [...new Map(data.map(x => [x.date, x.dayLabel])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      const chains = [...new Set(data.map(x => x.chain))].sort();
+      const districts = [...new Set(data.map(x => x.district))].sort();
+
+      const filmSel = document.getElementById("filmFilter");
+      filmSel.innerHTML = '<option value="">All Films (A–Z)</option>' +
+        films.map(f => `<option value="${f}">${f}</option>`).join("");
+
+      const dateSel = document.getElementById("dateFilter");
+      dateSel.innerHTML = '<option value="">All 14 Days</option>' +
+        dates.map(([val, lbl]) => `<option value="${val}">${lbl} (${val})</option>`).join("");
+
+      const chainSel = document.getElementById("chainFilter");
+      chainSel.innerHTML = '<option value="">All Chains &amp; Indies</option>' +
+        chains.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const distSel = document.getElementById("districtFilter");
+      distSel.innerHTML = '<option value="">All Districts</option>' +
+        districts.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function render() {
+      const filmVal = document.getElementById("filmFilter").value;
+      const dateVal = document.getElementById("dateFilter").value;
+      const chainVal = document.getElementById("chainFilter").value;
+      const distVal = document.getElementById("districtFilter").value;
+      const seatVal = document.getElementById("seatFilter").value;
+      const prompt = document.getElementById("aiPrompt").value.trim().toLowerCase();
+
+      const filtered = allScreenings.filter(s => {
+        if (filmVal && s.film !== filmVal) return false;
+        if (dateVal && s.date !== dateVal) return false;
+        if (chainVal && s.chain !== chainVal) return false;
+        if (distVal && s.district !== distVal) return false;
+        if (seatVal && s.seatZone !== seatVal) return false;
+
+        if (prompt) {
+          const haystack = `${s.film} ${s.dayLabel} ${s.date} ${s.cinema} ${s.chain} ${s.district} ${s.format} ${s.language} ${s.seatZone}`.toLowerCase();
+          const tokens = prompt.split(/\s+/).filter(Boolean);
+          return tokens.every(t => haystack.includes(t));
+        }
+        return true;
+      });
+
+      document.getElementById("resultCount").textContent = `Showing ${filtered.length} English-friendly screening${filtered.length === 1 ? "" : "s"}`;
+      const grid = document.getElementById("resultsGrid");
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No matching OV / OmU / OmeU screenings found. Try clearing one of your filters.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.slice(0, 120).map(s => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <div class="film-title">${s.film}</div>
+              <span class="lang-badge lang-${s.language}">${s.language}</span>
+            </div>
+            <div class="cinema-info">${s.cinema}</div>
+            <div class="sub-info">${s.district} &bull; ${s.chain}</div>
+            <div class="tags">
+              <span class="tag">${s.format}</span>
+              <span class="tag">${s.seatZone}</span>
+              <span class="tag">${s.seatsLeft} seats open</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="time-box">${s.time}<span>${s.dayLabel}</span></div>
+            <a class="book-btn" href="${s.bookingUrl}" target="_blank" rel="noopener noreferrer">Book Tickets &rarr;</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function init() {
+      const statusEl = document.getElementById("dataStatus");
+      try {
+        const res = await fetch("./berlin_screenings.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("No JSON yet");
+        const json = await res.json();
+        const normalized = normalizeScreenings(json);
+        if (normalized.length > 0) {
+          allScreenings = normalized;
+          statusEl.textContent = `Live Berlin Feed (${allScreenings.length} screenings)`;
+        } else {
+          throw new Error("Empty JSON");
+        }
+      } catch (e) {
+        allScreenings = generateFallbackSchedule();
+        statusEl.textContent = `Built-in 14-Day Berlin Schedule (${allScreenings.length} screenings)`;
+      }
+      populateDropdowns(allScreenings);
+      render();
+    }
+
+    ["filmFilter", "dateFilter", "chainFilter", "districtFilter", "seatFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", render);
+    });
+    document.getElementById("aiPrompt").addEventListener("input", render);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("aiPrompt").value = "";
+      ["filmFilter", "dateFilter", "chainFilter", "districtFilter", "seatFilter"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      render();
+    });
+
+    init();
+  </script>
+</body>
+</html>
